@@ -30,7 +30,6 @@
       line-height: 1.6;
     }
 
-    /* 頂部標題與導覽分頁 */
     header {
       background-color: var(--primary);
       color: #ffffff;
@@ -70,7 +69,6 @@
       font-weight: 600;
       border-radius: 8px 8px 0 0;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
     .tab-btn:hover {
@@ -83,7 +81,6 @@
       color: var(--primary);
     }
 
-    /* 主容器與視圖切換 */
     .container {
       max-width: 1120px;
       margin: 0 auto;
@@ -98,7 +95,6 @@
       display: block;
     }
 
-    /* 控制面板共用樣式 */
     .controls {
       background: var(--card-bg);
       padding: 1.5rem;
@@ -123,7 +119,6 @@
       border: 1.5px solid #ccc8be;
       border-radius: 6px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     .search-box input[type="text"]:focus {
@@ -151,7 +146,6 @@
       border-radius: 20px;
       font-size: 0.85rem;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
     .filter-btn:hover {
@@ -197,7 +191,7 @@
       font-family: sans-serif;
     }
 
-    /* ================= 視圖一：詞典卡片樣式 ================= */
+    /* 詞典卡片樣式 */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -301,7 +295,7 @@
       padding-top: 0.75rem;
     }
 
-    /* ================= 視圖二：KWIC 語料庫表格樣式 ================= */
+    /* KWIC 語料庫表格樣式 */
     .kwic-wrapper {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
@@ -350,7 +344,6 @@
       white-space: nowrap;
     }
 
-    /* 核心對齊三欄：左文右對齊、關鍵詞置中、右文左對齊 */
     .kwic-left {
       text-align: right;
       color: #444444;
@@ -396,6 +389,7 @@
       padding: 3rem 1rem;
       color: var(--text-muted);
       font-family: sans-serif;
+      grid-column: 1 / -1;
     }
 
     footer {
@@ -420,7 +414,7 @@
 
   <main class="container">
 
-    <!-- ================= 視圖一：地名雅化詞典 ================= -->
+    <!-- 視圖一：地名雅化詞典 -->
     <div id="dictView" class="view-section active">
       <section class="controls">
         <div class="search-box">
@@ -436,6 +430,7 @@
           <button class="filter-btn" data-category="文人的追求">文人的追求</button>
           <button class="filter-btn" data-category="官員的喜好">官員的喜好</button>
           <button class="filter-btn" data-category="百姓的願望">百姓的願望</button>
+          <button class="filter-btn" data-category="其他演變">俗化再雅化 / 考證</button>
           <button class="filter-btn" data-category="HOMOPHONE">僅看完全同音雅化</button>
         </div>
       </section>
@@ -446,3 +441,10 @@
       </div>
 
       <section class="grid" id="cardsGrid"></section>
+    </div>
+
+    <!-- 視圖二：KWIC 語料庫檢索 -->
+    <div id="kwicView" class="view-section">
+      <section class="controls">
+        <div class="search-box">
+          <input 
