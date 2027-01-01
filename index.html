@@ -69,24 +69,29 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
     .card {
       background: var(--card); border: 1px solid var(--bdr); border-radius: 8px;
-      padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 1.35rem; display: flex; flex-direction: column; justify-content: flex-start;
     }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-family: sans-serif; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-family: sans-serif; flex-wrap: wrap; }
+    .card-badges { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
     .badge { font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 4px; background: var(--tag); color: var(--pri); font-weight: 600; }
+    .badge-type-literary { background: #fdf0ec; color: var(--acc); }
+    .badge-type-vulgar { background: #edf2f7; color: #345266; }
     .badge-homophone { background: #fdf0ec; color: var(--acc); }
+    .card-id { font-size: 0.72rem; color: #999; font-family: Consolas, Monaco, monospace; }
     .comparison {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: flex-start; justify-content: space-between;
       background: #faf9f6; padding: 0.9rem; border-radius: 6px; border: 1px dashed #dcd8ce; margin-bottom: 1rem;
     }
     .word-block { flex: 1; min-width: 0; }
     .word-block.right { text-align: right; }
     .word-role { font-size: 0.72rem; color: var(--mut); font-family: sans-serif; display: block; margin-bottom: 0.15rem; }
-    .hanzi { font-size: 1.25rem; font-weight: bold; }
+    .hanzi { font-size: 1.2rem; font-weight: bold; line-height: 1.35; display: block; }
     .hanzi.literary { color: var(--acc); }
-    .ipa { font-family: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", sans-serif; font-size: 0.85rem; color: #444; margin-top: 0.25rem; display: block; }
-    .pinyin { font-family: Consolas, Monaco, monospace; font-size: 0.78rem; color: #777; display: block; }
-    .arrow { padding: 0 0.6rem; color: #999; font-size: 1.2rem; font-family: sans-serif; }
-    .notes { font-size: 0.88rem; color: #4a4a4a; border-top: 1px solid #f0ede6; padding-top: 0.75rem; }
+    .hanzi.vulgar { color: var(--pri); }
+    .ipa { font-family: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", sans-serif; font-size: 0.85rem; color: #444; margin-top: 0.25rem; display: block; word-break: break-word; }
+    .pinyin { font-family: Consolas, Monaco, monospace; font-size: 0.78rem; color: #777; display: block; word-break: break-word; }
+    .arrow { padding: 1.1rem 0.6rem 0; color: #999; font-size: 1.2rem; font-family: sans-serif; flex-shrink: 0; }
+    .notes { font-size: 0.88rem; color: #4a4a4a; border-top: 1px solid #f0ede6; padding-top: 0.75rem; margin-top: auto; }
     .kwic-wrapper {
       background: var(--card); border: 1px solid var(--bdr); border-radius: 8px;
       overflow-x: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
@@ -154,8 +159,10 @@
           <input type="text" id="dictSearchInput" placeholder="搜尋地名漢字、國際音標（如 kɑ）、吳語拼音（如 ghaon）或演變說明..." />
         </div>
         <div class="filters" id="dictFilterContainer">
-          <span class="filter-label">演變動因篩選：</span>
+          <span class="filter-label">演變類型與動因篩選：</span>
           <button type="button" class="filter-btn active" data-category="ALL">全部詞條</button>
+          <button type="button" class="filter-btn" data-category="TYPE_雅化">僅看雅化</button>
+          <button type="button" class="filter-btn" data-category="TYPE_俗化">僅看俗化</button>
           <button type="button" class="filter-btn" data-category="文人的追求">文人的追求</button>
           <button type="button" class="filter-btn" data-category="官員的喜好">官員的喜好</button>
           <button type="button" class="filter-btn" data-category="百姓的願望">百姓的願望</button>
@@ -224,22 +231,418 @@
       const FULL_SENTENCE_RADIUS = 180;
       const SEGMENT_SPLIT_THRESHOLD = 400;
 
-      // 蘇州地名雅化詞典資料（保留儲存庫現有原始詞條與《漢字音典》IPA／吳語拼音欄位格式）
-      const corpusData = [
-        { category: "文人的追求", orig: "八娘子巷", oIpa: "paʔ⁷ ȵiã² tsɿ³ ɦɑ̃⁶", oPy: "paeq7 nyian2 tsy3 ghaon6", lit: "八良士巷", lIpa: "paʔ⁷ liã² zɿ⁶ ɦɑ̃⁶", lPy: "paeq7 lian2 zy6 ghaon6", homo: false, notes: "將當地普通人物名改為更有詩意或文人色彩的名字，「娘子」與「良士」韻母相同。" }
+      // 蘇州地名雅化與俗化詞典資料（僅俗名注音，對照《漢字音典》IPA／吳語拼音）
+      const PLACE_NAME_DATA = [
+        // ================= 一、地名雅化（俗名 → 雅化名，僅俗名注音） =================
+        {
+          id: "sz_y01",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "八娘子巷",
+          vulgarIpa: "paʔ⁷ ȵiã² tsɿ³ ɦɑ̃⁶",
+          vulgarPinyin: "paeq7 nyian2 tsy3 ghaon6",
+          literaryForm: "八良士巷",
+          notes: "將當地普通人物名改為更有詩意或文人色彩的名字，「娘子」與「良士」韻母相同。"
+        },
+        {
+          id: "sz_y02",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "陸家巷",
+          vulgarIpa: "loʔ⁸ kɑ¹ ɦɑ̃⁶",
+          vulgarPinyin: "loq8 ka1 ghaon6",
+          literaryForm: "蒹葭巷",
+          notes: "借《詩經》意象替換朴素姓氏地名（原圖「葭」前缺字，應為「蒹葭巷」）。"
+        },
+        {
+          id: "sz_y03",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "劉真巷",
+          vulgarIpa: "liʏ² tsən¹ ɦɑ̃⁶",
+          vulgarPinyin: "lieu2 tsen1 ghaon6",
+          literaryForm: "柳枝巷",
+          notes: "替換普通人名，「劉」與「柳」同音節變調。"
+        },
+        {
+          id: "sz_y04",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "師姑弄",
+          vulgarIpa: "sɿ¹ kou¹ loŋ⁶",
+          vulgarPinyin: "sy1 kou1 lon6",
+          literaryForm: "思古弄",
+          notes: "「師姑」與「思古」聲韻母完全相同，諧音雅化。"
+        },
+        {
+          id: "sz_y05",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "鴨蛋橋",
+          vulgarIpa: "aʔ⁷ dᴇ⁶ dʑiæ²",
+          vulgarPinyin: "aeq7 de6 jiau2",
+          literaryForm: "阿黛橋",
+          notes: "以事物命名的俗稱改為書面名，蘇州話讀音完全相同。"
+        },
+        {
+          id: "sz_y06",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "牛屎弄",
+          vulgarIpa: "ȵiʏ² sɿ³ loŋ⁶",
+          vulgarPinyin: "nyieu2 sy3 lon6",
+          literaryForm: "由斯弄",
+          notes: "俚俗用語改為文雅用字，「牛」與「由」韻母相同，「屎」諧音「斯」。"
+        },
+        {
+          id: "sz_y07",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "大樹巷",
+          vulgarIpa: "dou⁶ zʮ⁶ ɦɑ̃⁶",
+          vulgarPinyin: "dou6 zyu6 ghaon6",
+          literaryForm: "大儒巷",
+          notes: "聲韻完全相同，諧音雅化為文人意象。"
+        },
+        {
+          id: "sz_y08",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "鸚哥巷",
+          vulgarIpa: "ã¹ kou¹ ɦɑ̃⁶",
+          vulgarPinyin: "an1 kou1 ghaon6",
+          literaryForm: "因果巷",
+          notes: "「哥」與「果」聲韻相同，近音轉化。"
+        },
+        {
+          id: "sz_y09",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "篦箕街",
+          vulgarIpa: "pi⁵ tɕi¹ kɑ¹",
+          vulgarPinyin: "pi5 ci1 ka1",
+          literaryForm: "碑記街",
+          notes: "「篦」文讀 pe⁵，與「碑記」高度諧音雅化。"
+        },
+        {
+          id: "sz_y10",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "宋筅帚巷",
+          vulgarIpa: "soŋ⁵ siɪ³ tsøʏ³ ɦɑ̃⁶",
+          vulgarPinyin: "son5 sie3 tseu3 ghaon6",
+          literaryForm: "宋仙洲巷",
+          notes: "吳語「筅帚」指細竹片扎成的刷把，「筅帚」與「仙洲」聲韻完全相同。"
+        },
+        {
+          id: "sz_y11",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "板寮巷",
+          vulgarIpa: "pᴇ³ liæ² ɦɑ̃⁶",
+          vulgarPinyin: "pe3 liau2 ghaon6",
+          literaryForm: "瓣蓮巷",
+          notes: "吳語「板寮」指簡易木板棚屋，亦見於清乾隆《吳縣志》。"
+        },
+        {
+          id: "sz_y12",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "紙廊巷",
+          vulgarIpa: "tsɿ³ lɑ̃² ɦɑ̃⁶",
+          vulgarPinyin: "tsy3 laon2 ghaon6",
+          literaryForm: "紫蘭巷",
+          notes: "「紙」與「紫」同音，文人雅化為「紫蘭巷」（《吳縣志》作「紫廊巷」）。"
+        },
+        {
+          id: "sz_y13",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "書巷",
+          vulgarIpa: "sʮ¹ ɦɑ̃⁶",
+          vulgarPinyin: "syu1 ghaon6",
+          literaryForm: "詩巷",
+          notes: "詞義雅化，新派蘇州話中兩者亦已合流同音。"
+        },
+        {
+          id: "sz_y14",
+          type: "雅化",
+          category: "文人的追求",
+          vulgarForm: "洞橋",
+          vulgarIpa: "doŋ⁶ dʑiæ²",
+          vulgarPinyin: "don6 jiau2",
+          literaryForm: "桐橋",
+          notes: "吳語「洞橋」是石拱橋俗稱，聲韻完全相同，平去微調。"
+        },
+        {
+          id: "sz_y15",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "紙廊巷",
+          vulgarIpa: "tsɿ³ lɑ̃² ɦɑ̃⁶",
+          vulgarPinyin: "tsy3 laon2 ghaon6",
+          literaryForm: "紫廊巷",
+          notes: "載於清乾隆《吳縣志》（1745年刊刻），讀音完全相同。"
+        },
+        {
+          id: "sz_y16",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "西米巷",
+          vulgarIpa: "si¹ mi⁶ ɦɑ̃⁶",
+          vulgarPinyin: "si1 mi6 ghaon6",
+          literaryForm: "西美巷",
+          notes: "載於清乾隆《吳縣志》，「米」與「美」近音雅化。"
+        },
+        {
+          id: "sz_y17",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "羊肉巷",
+          vulgarIpa: "ɦiã² ȵioʔ⁸ ɦɑ̃⁶",
+          vulgarPinyin: "yian2 nyoq8 ghaon6",
+          literaryForm: "養育巷",
+          notes: "載於清乾隆《吳縣志》，沿用至今。"
+        },
+        {
+          id: "sz_y18",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "蜜蜂洞",
+          vulgarIpa: "miəʔ⁸ foŋ¹ doŋ⁶",
+          vulgarPinyin: "miq8 fon1 don6",
+          literaryForm: "密豐巷",
+          notes: "載於清乾隆《吳縣志》，「蜜蜂」與「密豐」完全同音。"
+        },
+        {
+          id: "sz_y19",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "屈家橋",
+          vulgarIpa: "tɕʰyəʔ⁷ kɑ¹ dʑiæ²",
+          vulgarPinyin: "chiuq7 ka1 jiau2",
+          literaryForm: "接駕橋",
+          notes: "位於人民路沿線，蘇州話「家」與「駕」聲韻相同，攀附聖駕。"
+        },
+        {
+          id: "sz_y20",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "章家橋",
+          vulgarIpa: "tsã¹ kɑ¹ dʑiæ²",
+          vulgarPinyin: "tsan1 ka1 jiau2",
+          literaryForm: "裝駕橋",
+          notes: "位於人民路沿線，蘇州話「家」與「駕」聲韻相同。"
+        },
+        {
+          id: "sz_y21",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "魏家橋",
+          vulgarIpa: "ŋuᴇ⁶ kɑ¹ dʑiæ²",
+          vulgarPinyin: "ngue6 ka1 jiau2",
+          literaryForm: "御駕橋",
+          notes: "位於平江路與白塔東路口，「家」諧音「駕」雅化。"
+        },
+        {
+          id: "sz_y22",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "李基巷",
+          vulgarIpa: "li⁶ tɕi¹ ɦɑ̃⁶",
+          vulgarPinyin: "li6 ci1 ghaon6",
+          literaryForm: "麗姬巷",
+          notes: "普通人名完全同音雅化為歷史美女「麗姬」。"
+        },
+        {
+          id: "sz_y23",
+          type: "雅化",
+          category: "官員的喜好",
+          vulgarForm: "豆粉園",
+          vulgarIpa: "døʏ⁶ fən³ ɦiɵ²",
+          vulgarPinyin: "deu6 fen3 yioe2",
+          literaryForm: "竇妃園",
+          notes: "普通事物諧音雅化為歷史人物。"
+        },
+        {
+          id: "sz_y24",
+          type: "雅化",
+          category: "百姓的願望",
+          vulgarForm: "織里橋",
+          vulgarIpa: "tsəʔ⁷ li⁶ dʑiæ²",
+          vulgarPinyin: "tseq7 li6 jiau2",
+          literaryForm: "吉利橋",
+          notes: "「里」與「利」完全同音，諧音祈福。"
+        },
+        {
+          id: "sz_y25",
+          type: "雅化",
+          category: "百姓的願望",
+          vulgarForm: "急水橋",
+          vulgarIpa: "tɕiəʔ⁷ sɿ³ dʑiæ²",
+          vulgarPinyin: "ciq7 sy3 jiau2",
+          literaryForm: "吉水橋",
+          notes: "「急」與「吉」在蘇州話均讀入聲，完全同音祈福。"
+        },
+        {
+          id: "sz_y26",
+          type: "雅化",
+          category: "百姓的願望",
+          vulgarForm: "杉瀆橋",
+          vulgarIpa: "sᴇ¹ doʔ⁸ dʑiæ²",
+          vulgarPinyin: "se1 doq8 jiau2",
+          literaryForm: "三多橋",
+          notes: "蘇州話「杉」白讀與「三」完全同音，取「三多」吉祥之意。"
+        },
+        {
+          id: "sz_y27",
+          type: "雅化",
+          category: "百姓的願望",
+          vulgarForm: "船場巷",
+          vulgarIpa: "zɵ² zã² ɦɑ̃⁶",
+          vulgarPinyin: "zoe2 zan2 ghaon6",
+          literaryForm: "善長巷",
+          notes: "「船」與「善」聲韻相同，諧音祈福。"
+        },
+        {
+          id: "sz_y28",
+          type: "雅化",
+          category: "百姓的願望",
+          vulgarForm: "船坊巷",
+          vulgarIpa: "zɵ² fɑ̃¹ ɦɑ̃⁶",
+          vulgarPinyin: "zoe2 faon1 ghaon6",
+          literaryForm: "傳芳巷",
+          notes: "蘇州話「船」與「傳」同音，雅化後寄託流芳百世的願望。"
+        },
+        {
+          id: "sz_y29",
+          type: "雅化",
+          category: "百姓的願望",
+          vulgarForm: "東米巷",
+          vulgarIpa: "toŋ¹ mi⁶ ɦɑ̃⁶",
+          vulgarPinyin: "ton1 mi6 ghaon6",
+          literaryForm: "東美巷",
+          notes: "「米」與「美」近音雅化祈求美好。"
+        },
+        {
+          id: "sz_y30",
+          type: "雅化",
+          category: "百姓的願望",
+          vulgarForm: "十泉街",
+          vulgarIpa: "zəʔ⁸ ziɪ² kɑ¹",
+          vulgarPinyin: "zeq8 zie2 ka1",
+          literaryForm: "十全街",
+          notes: "蘇州話「泉」與「全」完全同音，改字祈求十全十美。"
+        },
+        {
+          id: "sz_y31",
+          type: "雅化",
+          category: "俗化後再雅化",
+          vulgarForm: "麋都兵巷（俗：耳朵柄）",
+          vulgarIpa: "mi² tou¹ pin¹ ɦɑ̃⁶ / ȵi³ tou³ pin⁵",
+          vulgarPinyin: "mi2 tou1 pin1 ghaon6 / nyi3 tou3 pin5",
+          literaryForm: "宜多賓巷",
+          notes: "官職名先俗化為「耳朵柄」，清末再雅化為「宜多賓」。"
+        },
+        {
+          id: "sz_y32",
+          type: "雅化",
+          category: "文史考證雅化",
+          vulgarForm: "小豬弄",
+          vulgarIpa: "siæ³ tsɿ¹ loŋ⁶",
+          vulgarPinyin: "siau3 tsy1 lon6",
+          literaryForm: "小邾弄",
+          notes: "明代地方志作「小豬弄」（因養豬業得名），清末讀音不變改字雅化。"
+        },
+
+        // ================= 二、地名俗化（雅名/原名 → 俗化名，僅俗名注音） =================
+        {
+          id: "sz_s01",
+          type: "俗化",
+          category: "俗詞源替換",
+          literaryForm: "馬津橋",
+          vulgarForm: "馬宗橋",
+          vulgarIpa: "mɑ⁶ tsoŋ¹ dʑiæ²",
+          vulgarPinyin: "ma6 tson1 jiau2",
+          notes: "老百姓不知「馬津」含義，根據近似讀音理解為平日常見的「馬鬃」。"
+        },
+        {
+          id: "sz_s02",
+          type: "俗化",
+          category: "俗詞源替換",
+          literaryForm: "龐耆巷",
+          vulgarForm: "蟛蜞巷",
+          vulgarIpa: "bã² dʑi² ɦɑ̃⁶",
+          vulgarPinyin: "ban2 ji2 ghaon6",
+          notes: "老百姓不知「龐耆」含義，根據近似讀音理解為常見的「蟛蜞」。"
+        },
+        {
+          id: "sz_s03",
+          type: "俗化",
+          category: "識記與音變",
+          literaryForm: "大木鐸巷",
+          vulgarForm: "大馬桶巷 → 大馬堂",
+          vulgarIpa: "dou⁶ mɑ⁶ doŋ³ ɦɑ̃⁶ → dou⁶ mɑ⁶ dɑ̃²",
+          vulgarPinyin: "dou6 ma6 don3 ghaon6 → dou6 ma6 daon2",
+          notes: "不識佛器「木鐸」，受「巷」鼻音尾同化俗化，後語流音變融合為「大馬堂」。"
+        },
+        {
+          id: "sz_s04",
+          type: "俗化",
+          category: "理解的需要",
+          literaryForm: "喬司空巷",
+          vulgarForm: "喬師姑巷",
+          vulgarIpa: "dʑiæ² sɿ¹ kou¹ ɦɑ̃⁶",
+          vulgarPinyin: "jiau2 sy1 kou1 ghaon6",
+          notes: "不知官職「司空」，依相似讀音用身邊熟悉的「師姑（尼姑）」重新解構。"
+        },
+        {
+          id: "sz_s05",
+          type: "俗化",
+          category: "理解的需要",
+          literaryForm: "吳殿直巷",
+          vulgarForm: "五蓮池巷",
+          vulgarIpa: "ŋ⁶ liɪ² zɿ² ɦɑ̃⁶",
+          vulgarPinyin: "ng6 lie2 zy2 ghaon6",
+          notes: "不知官職「殿直」，依相似讀音解構為常見的「蓮池」。"
+        },
+        {
+          id: "sz_s06",
+          type: "俗化",
+          category: "理解的需要",
+          literaryForm: "盧師橋",
+          vulgarForm: "螺蛳橋",
+          vulgarIpa: "lou² sɿ¹ dʑiæ²",
+          vulgarPinyin: "lou2 sy1 jiau2",
+          notes: "不知「盧師」是誰，依相似讀音解構為常吃的「螺蛳」。"
+        },
+        {
+          id: "sz_s07",
+          type: "俗化",
+          category: "口語化流傳",
+          literaryForm: "麋都兵巷（早期官職名）",
+          vulgarForm: "耳朵柄",
+          vulgarIpa: "ȵi³ tou³ pin⁵",
+          vulgarPinyin: "nyi3 tou3 pin5",
+          notes: "早期「麋都兵」在百姓口頭俗化為「耳朵柄」，清末又再雅化為「宜多賓巷」。"
+        }
       ];
 
-      // 預先將詞典資料小寫化以加速重複搜尋
-      const indexedDictData = corpusData.map((item) => ({
+      const HOMOPHONE_RE = /完全同音|讀音完全相同|聲韻母完全相同|讀音不變/;
+      const OTHER_LITERARY_CATEGORIES = new Set(["俗化後再雅化", "文史考證雅化"]);
+
+      // 預先將詞典資料小寫化與標記同音狀態，以加速重複搜尋
+      const indexedDictData = PLACE_NAME_DATA.map((item) => ({
         item,
+        isHomophone: item.type === "雅化" && HOMOPHONE_RE.test(item.notes),
         searchText: [
+          item.id,
+          item.type,
           item.category,
-          item.orig,
-          item.oIpa,
-          item.oPy,
-          item.lit,
-          item.lIpa,
-          item.lPy,
+          item.vulgarForm,
+          item.vulgarIpa,
+          item.vulgarPinyin,
+          item.literaryForm,
           item.notes
         ].join(" ").toLowerCase()
       }));
@@ -285,64 +688,104 @@
       const kwicResultCount = document.getElementById("kwicResultCount");
       const kwicListBody = document.getElementById("kwicListBody");
 
-      // 建立單張詞典卡片 DOM（維持原本《漢字音典》IPA／吳語拼音對照排版）
-      function createDictCard(item) {
+      // 建立單張詞典卡片 DOM（維持原本《漢字音典》IPA／吳語拼音對照排版；僅俗名注音）
+      function createDictCard(entry) {
+        const item = entry.item;
+        const isLiterary = item.type === "雅化";
+
         const card = document.createElement("article");
         card.className = "card";
 
         const header = document.createElement("div");
         header.className = "card-header";
 
+        const badges = document.createElement("div");
+        badges.className = "card-badges";
+
+        const typeBadge = document.createElement("span");
+        typeBadge.className = isLiterary
+          ? "badge badge-type-literary"
+          : "badge badge-type-vulgar";
+        typeBadge.textContent = item.type;
+        badges.appendChild(typeBadge);
+
         const catBadge = document.createElement("span");
         catBadge.className = "badge";
         catBadge.textContent = item.category;
-        header.appendChild(catBadge);
+        badges.appendChild(catBadge);
 
-        if (item.homo) {
+        if (entry.isHomophone) {
           const homoBadge = document.createElement("span");
           homoBadge.className = "badge badge-homophone";
           homoBadge.textContent = "完全同音";
-          header.appendChild(homoBadge);
+          badges.appendChild(homoBadge);
         }
+
+        const idTag = document.createElement("span");
+        idTag.className = "card-id";
+        idTag.textContent = item.id;
+
+        header.append(badges, idTag);
 
         const comparison = document.createElement("div");
         comparison.className = "comparison";
 
         const leftBlock = document.createElement("div");
         leftBlock.className = "word-block";
-        const leftRole = document.createElement("span");
-        leftRole.className = "word-role";
-        leftRole.textContent = "原名／俗名";
-        const leftHanzi = document.createElement("span");
-        leftHanzi.className = "hanzi";
-        leftHanzi.textContent = item.orig;
-        const leftIpa = document.createElement("span");
-        leftIpa.className = "ipa";
-        leftIpa.textContent = item.oIpa;
-        const leftPy = document.createElement("span");
-        leftPy.className = "pinyin";
-        leftPy.textContent = item.oPy;
-        leftBlock.append(leftRole, leftHanzi, leftIpa, leftPy);
+        const rightBlock = document.createElement("div");
+        rightBlock.className = "word-block right";
+
+        if (isLiterary) {
+          // 雅化：俗名（注音）→ 雅化名
+          const leftRole = document.createElement("span");
+          leftRole.className = "word-role";
+          leftRole.textContent = "俗名／原名";
+          const leftHanzi = document.createElement("span");
+          leftHanzi.className = "hanzi";
+          leftHanzi.textContent = item.vulgarForm;
+          const leftIpa = document.createElement("span");
+          leftIpa.className = "ipa";
+          leftIpa.textContent = item.vulgarIpa;
+          const leftPy = document.createElement("span");
+          leftPy.className = "pinyin";
+          leftPy.textContent = item.vulgarPinyin;
+          leftBlock.append(leftRole, leftHanzi, leftIpa, leftPy);
+
+          const rightRole = document.createElement("span");
+          rightRole.className = "word-role";
+          rightRole.textContent = "雅化名";
+          const rightHanzi = document.createElement("span");
+          rightHanzi.className = "hanzi literary";
+          rightHanzi.textContent = item.literaryForm;
+          rightBlock.append(rightRole, rightHanzi);
+        } else {
+          // 俗化：雅名／原名 → 俗化名（注音）
+          const leftRole = document.createElement("span");
+          leftRole.className = "word-role";
+          leftRole.textContent = "雅名／原名";
+          const leftHanzi = document.createElement("span");
+          leftHanzi.className = "hanzi";
+          leftHanzi.textContent = item.literaryForm;
+          leftBlock.append(leftRole, leftHanzi);
+
+          const rightRole = document.createElement("span");
+          rightRole.className = "word-role";
+          rightRole.textContent = "俗化名";
+          const rightHanzi = document.createElement("span");
+          rightHanzi.className = "hanzi vulgar";
+          rightHanzi.textContent = item.vulgarForm;
+          const rightIpa = document.createElement("span");
+          rightIpa.className = "ipa";
+          rightIpa.textContent = item.vulgarIpa;
+          const rightPy = document.createElement("span");
+          rightPy.className = "pinyin";
+          rightPy.textContent = item.vulgarPinyin;
+          rightBlock.append(rightRole, rightHanzi, rightIpa, rightPy);
+        }
 
         const arrow = document.createElement("div");
         arrow.className = "arrow";
         arrow.textContent = "→";
-
-        const rightBlock = document.createElement("div");
-        rightBlock.className = "word-block right";
-        const rightRole = document.createElement("span");
-        rightRole.className = "word-role";
-        rightRole.textContent = "雅化名";
-        const rightHanzi = document.createElement("span");
-        rightHanzi.className = "hanzi literary";
-        rightHanzi.textContent = item.lit;
-        const rightIpa = document.createElement("span");
-        rightIpa.className = "ipa";
-        rightIpa.textContent = item.lIpa;
-        const rightPy = document.createElement("span");
-        rightPy.className = "pinyin";
-        rightPy.textContent = item.lPy;
-        rightBlock.append(rightRole, rightHanzi, rightIpa, rightPy);
 
         comparison.append(leftBlock, arrow, rightBlock);
 
@@ -370,8 +813,14 @@
           const entry = indexedDictData[i];
           const item = entry.item;
 
-          if (activeCategory === "HOMOPHONE") {
-            if (!item.homo) continue;
+          if (activeCategory === "TYPE_雅化") {
+            if (item.type !== "雅化") continue;
+          } else if (activeCategory === "TYPE_俗化") {
+            if (item.type !== "俗化") continue;
+          } else if (activeCategory === "HOMOPHONE") {
+            if (!entry.isHomophone) continue;
+          } else if (activeCategory === "其他演變") {
+            if (!OTHER_LITERARY_CATEGORIES.has(item.category)) continue;
           } else if (activeCategory !== "ALL" && item.category !== activeCategory) {
             continue;
           }
@@ -380,12 +829,12 @@
             continue;
           }
 
-          matches.push(item);
+          matches.push(entry);
         }
 
         const fragment = document.createDocumentFragment();
         if (matches.length === 0) {
-          fragment.appendChild(createEmptyState("找不到符合條件的蘇州地名雅化詞條，請嘗試其他關鍵字或篩選條件。"));
+          fragment.appendChild(createEmptyState("找不到符合條件的蘇州地名詞條，請嘗試其他關鍵字或篩選條件。"));
         } else {
           for (let i = 0; i < matches.length; i++) {
             fragment.appendChild(createDictCard(matches[i]));
@@ -393,7 +842,7 @@
         }
 
         cardsGrid.replaceChildren(fragment);
-        dictResultCount.textContent = `共顯示 ${matches.length} / ${corpusData.length} 筆詞條`;
+        dictResultCount.textContent = `共顯示 ${matches.length} / ${PLACE_NAME_DATA.length} 筆詞條`;
       }
 
       // 將長文字安全切分為適合 KWIC 檢索的句段，避免超長單行造成效能負擔
@@ -655,9 +1104,12 @@
 
       // 初始化內建詞條語料
       function initBuiltinCorpus() {
-        const lines = corpusData.map(
-          (item) => `${item.category}：原名「${item.orig}」（${item.oIpa} / ${item.oPy}）雅化為「${item.lit}」（${item.lIpa} / ${item.lPy}），${item.notes}`
-        );
+        const lines = PLACE_NAME_DATA.map((item) => {
+          if (item.type === "雅化") {
+            return `【雅化・${item.category}】俗名「${item.vulgarForm}」（${item.vulgarIpa} / ${item.vulgarPinyin}）雅化為「${item.literaryForm}」，${item.notes}`;
+          }
+          return `【俗化・${item.category}】原名「${item.literaryForm}」俗化為「${item.vulgarForm}」（${item.vulgarIpa} / ${item.vulgarPinyin}），${item.notes}`;
+        });
         indexCorpusText(BUILTIN_SOURCE_NAME, lines.join("\n"));
         rebuildSourceFilterOptions("ALL");
       }
