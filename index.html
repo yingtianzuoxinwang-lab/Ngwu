@@ -63,7 +63,7 @@
     .upload-btn { background: var(--pri); color: #fff; border: none; font-weight: 500; }
     .upload-btn:hover { background: var(--pri-d); }
     .stats-bar {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;
       margin-bottom: 1rem; font-size: 0.9rem; color: var(--mut); font-family: sans-serif;
     }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
@@ -78,7 +78,7 @@
       display: flex; align-items: center; justify-content: space-between;
       background: #faf9f6; padding: 0.9rem; border-radius: 6px; border: 1px dashed #dcd8ce; margin-bottom: 1rem;
     }
-    .word-block { flex: 1; }
+    .word-block { flex: 1; min-width: 0; }
     .word-block.right { text-align: right; }
     .word-role { font-size: 0.72rem; color: var(--mut); font-family: sans-serif; display: block; margin-bottom: 0.15rem; }
     .hanzi { font-size: 1.25rem; font-weight: bold; }
@@ -102,16 +102,36 @@
     }
     .kwic-item { cursor: pointer; }
     .kwic-item:hover { background: #faf9f5; }
-    .kwic-source { font-size: 0.8rem; color: var(--mut); font-family: sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kwic-left { text-align: right; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kwic-source {
+      font-size: 0.8rem; color: var(--mut); font-family: sans-serif;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+    }
+    .kwic-left {
+      text-align: right; color: #444; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
     .kwic-keyword {
       font-weight: bold; color: var(--acc); background: #fdf0ec;
       padding: 0.2rem 0.5rem; border-radius: 4px; white-space: nowrap;
     }
-    .kwic-right { text-align: left; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kwic-right {
+      text-align: left; color: #444; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
     .kwic-full {
       background: #fcfbf8; padding: 0.75rem 1.25rem; font-size: 0.88rem;
       color: #555; border-bottom: 1px solid var(--bdr); line-height: 1.7; display: none;
+      word-break: break-word;
+    }
+    .kwic-full.open { display: block; }
+    .kwic-full mark {
+      background: #fdf0ec; color: var(--acc); font-weight: bold;
+      padding: 0 0.15rem; border-radius: 2px;
+    }
+    .kwic-limit-note {
+      background: #faf6f0; color: var(--acc); font-family: sans-serif;
+      font-size: 0.85rem; text-align: center; padding: 0.75rem 1rem;
+      border-top: 1px solid var(--bdr);
     }
     .empty-state { text-align: center; padding: 3rem 1rem; color: var(--mut); font-family: sans-serif; grid-column: 1 / -1; }
     footer { text-align: center; padding: 2rem 1rem; font-size: 0.82rem; color: var(--mut); font-family: sans-serif; }
@@ -121,9 +141,9 @@
   <header>
     <h1>吳語詞典與語料庫系統</h1>
     <p>整合蘇州地名音系演變詞典與關鍵詞上下文對齊（KWIC）全文檢索引擎</p>
-    <div class="nav-tabs">
-      <button class="tab-btn active" data-target="dictView">📖 地名雅化詞典</button>
-      <button class="tab-btn" data-target="kwicView">🔍 語料庫 KWIC 檢索</button>
+    <div class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-target="dictView" role="tab" aria-selected="true">📖 地名雅化詞典</button>
+      <button type="button" class="tab-btn" data-target="kwicView" role="tab" aria-selected="false">🔍 語料庫 KWIC 檢索</button>
     </div>
   </header>
 
@@ -135,12 +155,12 @@
         </div>
         <div class="filters" id="dictFilterContainer">
           <span class="filter-label">演變動因篩選：</span>
-          <button class="filter-btn active" data-category="ALL">全部詞條</button>
-          <button class="filter-btn" data-category="文人的追求">文人的追求</button>
-          <button class="filter-btn" data-category="官員的喜好">官員的喜好</button>
-          <button class="filter-btn" data-category="百姓的願望">百姓的願望</button>
-          <button class="filter-btn" data-category="其他演變">俗化再雅化 / 考證</button>
-          <button class="filter-btn" data-category="HOMOPHONE">僅看完全同音雅化</button>
+          <button type="button" class="filter-btn active" data-category="ALL">全部詞條</button>
+          <button type="button" class="filter-btn" data-category="文人的追求">文人的追求</button>
+          <button type="button" class="filter-btn" data-category="官員的喜好">官員的喜好</button>
+          <button type="button" class="filter-btn" data-category="百姓的願望">百姓的願望</button>
+          <button type="button" class="filter-btn" data-category="其他演變">俗化再雅化 / 考證</button>
+          <button type="button" class="filter-btn" data-category="HOMOPHONE">僅看完全同音雅化</button>
         </div>
       </div>
       <div class="stats-bar">
@@ -155,7 +175,7 @@
         <div class="search-box">
           <input type="text" id="kwicSearchInput" value="雅化" placeholder="輸入要檢索的吳語詞彙、地名或關鍵字（例如：雅化、俗化、筅帚、蘇州、豬）..." />
           <button type="button" class="upload-btn" id="triggerUploadBtn">📂 匯入本地 TXT 語料</button>
-          <input type="file" id="txtFileInput" accept=".txt" style="display:none;" />
+          <input type="file" id="txtFileInput" accept=".txt,text/plain" multiple style="display:none;" />
         </div>
         <div class="filters">
           <span class="filter-label">上下文窗口：</span>
@@ -176,7 +196,7 @@
       </div>
       <div class="stats-bar">
         <span id="kwicResultCount">請輸入關鍵詞開始檢索</span>
-        <span>點擊任意檢索行可展開完整原句</span>
+        <span>點擊任意檢索行可展開完整原句（單次最多顯示 150 筆）</span>
       </div>
       <div class="kwic-wrapper">
         <div class="kwic-head">
@@ -195,6 +215,523 @@
   </footer>
 
   <script>
-    const corpusData = [
-      { category: "文人的追求", orig: "八娘子巷", oIpa: "paʔ⁷ ȵiã² tsɿ³ ɦɑ̃⁶", oPy: "paeq7 nyian2 tsy3 ghaon6", lit: "八良士巷", lIpa: "paʔ⁷ liã² zɿ⁶ ɦɑ̃⁶", lPy: "paeq7 lian2 zy6 ghaon6", homo: false, notes: "將當地普通人物名改為更有詩意或文人色彩的名字，「娘子」與「良士」韻母相同。" },
+    (function () {
+      "use strict";
 
+      const DEBOUNCE_MS = 200;
+      const KWIC_MAX_RESULTS = 150;
+      const FULL_SENTENCE_MAX_CHARS = 400;
+      const FULL_SENTENCE_RADIUS = 180;
+      const SEGMENT_SPLIT_THRESHOLD = 400;
+
+      // 蘇州地名雅化詞典資料（保留儲存庫現有原始詞條與《漢字音典》IPA／吳語拼音欄位格式）
+      const corpusData = [
+        { category: "文人的追求", orig: "八娘子巷", oIpa: "paʔ⁷ ȵiã² tsɿ³ ɦɑ̃⁶", oPy: "paeq7 nyian2 tsy3 ghaon6", lit: "八良士巷", lIpa: "paʔ⁷ liã² zɿ⁶ ɦɑ̃⁶", lPy: "paeq7 lian2 zy6 ghaon6", homo: false, notes: "將當地普通人物名改為更有詩意或文人色彩的名字，「娘子」與「良士」韻母相同。" }
+      ];
+
+      // 預先將詞典資料小寫化以加速重複搜尋
+      const indexedDictData = corpusData.map((item) => ({
+        item,
+        searchText: [
+          item.category,
+          item.orig,
+          item.oIpa,
+          item.oPy,
+          item.lit,
+          item.lIpa,
+          item.lPy,
+          item.notes
+        ].join(" ").toLowerCase()
+      }));
+
+      // 內建 KWIC 語料（由現有詞典詞條整理產生，匯入本地 TXT 後會一併納入檢索）
+      const BUILTIN_SOURCE_NAME = "蘇州地名雅化詞典（內建）";
+      const corpusSegments = [];
+      const corpusSources = new Set();
+
+      let activeCategory = "ALL";
+      let kwicInitialized = false;
+
+      // 通用防抖工具
+      function debounce(fn, delay) {
+        let timerId = null;
+        return function (...args) {
+          if (timerId !== null) {
+            clearTimeout(timerId);
+          }
+          timerId = setTimeout(() => {
+            timerId = null;
+            fn.apply(this, args);
+          }, delay);
+        };
+      }
+
+      // DOM 節點參照
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      const viewSections = document.querySelectorAll(".view-section");
+
+      const dictSearchInput = document.getElementById("dictSearchInput");
+      const dictFilterContainer = document.getElementById("dictFilterContainer");
+      const dictResultCount = document.getElementById("dictResultCount");
+      const cardsGrid = document.getElementById("cardsGrid");
+
+      const kwicSearchInput = document.getElementById("kwicSearchInput");
+      const triggerUploadBtn = document.getElementById("triggerUploadBtn");
+      const txtFileInput = document.getElementById("txtFileInput");
+      const contextWindowSelect = document.getElementById("contextWindowSelect");
+      const sourceFilterSelect = document.getElementById("sourceFilterSelect");
+      const showFullSentenceCheck = document.getElementById("showFullSentenceCheck");
+      const expandTextBtn = document.getElementById("expandTextBtn");
+      const kwicResultCount = document.getElementById("kwicResultCount");
+      const kwicListBody = document.getElementById("kwicListBody");
+
+      // 建立單張詞典卡片 DOM（維持原本《漢字音典》IPA／吳語拼音對照排版）
+      function createDictCard(item) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+
+        const catBadge = document.createElement("span");
+        catBadge.className = "badge";
+        catBadge.textContent = item.category;
+        header.appendChild(catBadge);
+
+        if (item.homo) {
+          const homoBadge = document.createElement("span");
+          homoBadge.className = "badge badge-homophone";
+          homoBadge.textContent = "完全同音";
+          header.appendChild(homoBadge);
+        }
+
+        const comparison = document.createElement("div");
+        comparison.className = "comparison";
+
+        const leftBlock = document.createElement("div");
+        leftBlock.className = "word-block";
+        const leftRole = document.createElement("span");
+        leftRole.className = "word-role";
+        leftRole.textContent = "原名／俗名";
+        const leftHanzi = document.createElement("span");
+        leftHanzi.className = "hanzi";
+        leftHanzi.textContent = item.orig;
+        const leftIpa = document.createElement("span");
+        leftIpa.className = "ipa";
+        leftIpa.textContent = item.oIpa;
+        const leftPy = document.createElement("span");
+        leftPy.className = "pinyin";
+        leftPy.textContent = item.oPy;
+        leftBlock.append(leftRole, leftHanzi, leftIpa, leftPy);
+
+        const arrow = document.createElement("div");
+        arrow.className = "arrow";
+        arrow.textContent = "→";
+
+        const rightBlock = document.createElement("div");
+        rightBlock.className = "word-block right";
+        const rightRole = document.createElement("span");
+        rightRole.className = "word-role";
+        rightRole.textContent = "雅化名";
+        const rightHanzi = document.createElement("span");
+        rightHanzi.className = "hanzi literary";
+        rightHanzi.textContent = item.lit;
+        const rightIpa = document.createElement("span");
+        rightIpa.className = "ipa";
+        rightIpa.textContent = item.lIpa;
+        const rightPy = document.createElement("span");
+        rightPy.className = "pinyin";
+        rightPy.textContent = item.lPy;
+        rightBlock.append(rightRole, rightHanzi, rightIpa, rightPy);
+
+        comparison.append(leftBlock, arrow, rightBlock);
+
+        const notes = document.createElement("p");
+        notes.className = "notes";
+        notes.textContent = item.notes;
+
+        card.append(header, comparison, notes);
+        return card;
+      }
+
+      function createEmptyState(message) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = message;
+        return empty;
+      }
+
+      // 渲染詞典（使用 DocumentFragment 批量寫入 DOM）
+      function renderDict() {
+        const query = dictSearchInput.value.trim().toLowerCase();
+        const matches = [];
+
+        for (let i = 0; i < indexedDictData.length; i++) {
+          const entry = indexedDictData[i];
+          const item = entry.item;
+
+          if (activeCategory === "HOMOPHONE") {
+            if (!item.homo) continue;
+          } else if (activeCategory !== "ALL" && item.category !== activeCategory) {
+            continue;
+          }
+
+          if (query && !entry.searchText.includes(query)) {
+            continue;
+          }
+
+          matches.push(item);
+        }
+
+        const fragment = document.createDocumentFragment();
+        if (matches.length === 0) {
+          fragment.appendChild(createEmptyState("找不到符合條件的蘇州地名雅化詞條，請嘗試其他關鍵字或篩選條件。"));
+        } else {
+          for (let i = 0; i < matches.length; i++) {
+            fragment.appendChild(createDictCard(matches[i]));
+          }
+        }
+
+        cardsGrid.replaceChildren(fragment);
+        dictResultCount.textContent = `共顯示 ${matches.length} / ${corpusData.length} 筆詞條`;
+      }
+
+      // 將長文字安全切分為適合 KWIC 檢索的句段，避免超長單行造成效能負擔
+      function indexCorpusText(sourceName, rawText) {
+        const cleaned = rawText.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+        const lines = cleaned.split("\n");
+        let added = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+
+          if (line.length <= SEGMENT_SPLIT_THRESHOLD) {
+            corpusSegments.push({
+              source: sourceName,
+              text: line,
+              textLower: line.toLowerCase()
+            });
+            added++;
+          } else {
+            // 對超長段落依中文句尾標點切片，避免展開原句時塞入整段巨型字串
+            const parts = line.match(/[^。！？；!?]+[。！？；!?]?/g) || [line];
+            for (let j = 0; j < parts.length; j++) {
+              const part = parts[j].trim();
+              if (!part) continue;
+              corpusSegments.push({
+                source: sourceName,
+                text: part,
+                textLower: part.toLowerCase()
+              });
+              added++;
+            }
+          }
+        }
+
+        if (added > 0) {
+          corpusSources.add(sourceName);
+        }
+        return added;
+      }
+
+      // 更新文獻來源下拉選單（DocumentFragment）
+      function rebuildSourceFilterOptions(preserveValue) {
+        const prev = preserveValue !== undefined ? preserveValue : sourceFilterSelect.value;
+        const fragment = document.createDocumentFragment();
+
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = `全部已載入文獻（${corpusSources.size} 份）`;
+        fragment.appendChild(allOpt);
+
+        corpusSources.forEach((src) => {
+          const opt = document.createElement("option");
+          opt.value = src;
+          opt.textContent = src;
+          fragment.appendChild(opt);
+        });
+
+        sourceFilterSelect.replaceChildren(fragment);
+        sourceFilterSelect.value = corpusSources.has(prev) ? prev : "ALL";
+      }
+
+      // 在展開原句區塊內安全標示關鍵詞（不使用 innerHTML）
+      function appendHighlightedSentence(container, fullText, matchStart, matchLen) {
+        let start = 0;
+        let end = fullText.length;
+        let prefix = "";
+        let suffix = "";
+
+        if (fullText.length > FULL_SENTENCE_MAX_CHARS) {
+          start = Math.max(0, matchStart - FULL_SENTENCE_RADIUS);
+          end = Math.min(fullText.length, matchStart + matchLen + FULL_SENTENCE_RADIUS);
+          if (start > 0) prefix = "…";
+          if (end < fullText.length) suffix = "…";
+        }
+
+        const beforeText = prefix + fullText.slice(start, matchStart);
+        const hitText = fullText.slice(matchStart, matchStart + matchLen);
+        const afterText = fullText.slice(matchStart + matchLen, end) + suffix;
+
+        if (beforeText) {
+          container.appendChild(document.createTextNode(beforeText));
+        }
+        const mark = document.createElement("mark");
+        mark.textContent = hitText;
+        container.appendChild(mark);
+        if (afterText) {
+          container.appendChild(document.createTextNode(afterText));
+        }
+      }
+
+      // 渲染 KWIC 檢索結果（限制單次最多顯示 150 筆 + DocumentFragment 批量渲染）
+      function renderKwic() {
+        const keyword = kwicSearchInput.value.trim();
+        if (!keyword) {
+          const fragment = document.createDocumentFragment();
+          fragment.appendChild(createEmptyState("請輸入關鍵詞以進行 KWIC 上下文對齊檢索。"));
+          kwicListBody.replaceChildren(fragment);
+          kwicResultCount.textContent = "請輸入關鍵詞開始檢索";
+          return;
+        }
+
+        const keywordLower = keyword.toLowerCase();
+        const keyLen = keywordLower.length;
+        const winSize = parseInt(contextWindowSelect.value, 10) || 20;
+        const selectedSource = sourceFilterSelect.value;
+        const expandAll = showFullSentenceCheck.checked;
+
+        let totalMatches = 0;
+        let displayedCount = 0;
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < corpusSegments.length; i++) {
+          const seg = corpusSegments[i];
+          if (selectedSource !== "ALL" && seg.source !== selectedSource) {
+            continue;
+          }
+
+          let fromIdx = 0;
+          while (true) {
+            const idx = seg.textLower.indexOf(keywordLower, fromIdx);
+            if (idx === -1) break;
+
+            totalMatches++;
+
+            if (displayedCount < KWIC_MAX_RESULTS) {
+              const leftStart = Math.max(0, idx - winSize);
+              const leftText = (leftStart > 0 ? "…" : "") + seg.text.slice(leftStart, idx);
+              const hitText = seg.text.slice(idx, idx + keyLen);
+              const rightEnd = Math.min(seg.text.length, idx + keyLen + winSize);
+              const rightText = seg.text.slice(idx + keyLen, rightEnd) + (rightEnd < seg.text.length ? "…" : "");
+
+              const row = document.createElement("div");
+              row.className = "kwic-item";
+              row.setAttribute("role", "button");
+              row.setAttribute("tabindex", "0");
+              row.setAttribute("aria-expanded", expandAll ? "true" : "false");
+
+              const srcCell = document.createElement("div");
+              srcCell.className = "kwic-source";
+              srcCell.title = seg.source;
+              srcCell.textContent = seg.source;
+
+              const leftCell = document.createElement("div");
+              leftCell.className = "kwic-left";
+              leftCell.textContent = leftText;
+
+              const keyCell = document.createElement("div");
+              keyCell.className = "kwic-keyword";
+              keyCell.textContent = hitText;
+
+              const rightCell = document.createElement("div");
+              rightCell.className = "kwic-right";
+              rightCell.textContent = rightText;
+
+              row.append(srcCell, leftCell, keyCell, rightCell);
+
+              const fullRow = document.createElement("div");
+              fullRow.className = expandAll ? "kwic-full open" : "kwic-full";
+              appendHighlightedSentence(fullRow, seg.text, idx, keyLen);
+
+              fragment.append(row, fullRow);
+              displayedCount++;
+            }
+
+            fromIdx = idx + keyLen;
+          }
+        }
+
+        if (totalMatches === 0) {
+          fragment.appendChild(createEmptyState(`在目前選取的文獻中找不到「${keyword}」。`));
+          kwicResultCount.textContent = `找到 0 筆符合「${keyword}」的結果`;
+        } else if (totalMatches > KWIC_MAX_RESULTS) {
+          const limitNote = document.createElement("div");
+          limitNote.className = "kwic-limit-note";
+          limitNote.textContent = `共有 ${totalMatches.toLocaleString()} 筆符合結果，為避免瀏覽器卡頓，目前僅顯示前 ${KWIC_MAX_RESULTS} 筆。建議縮小關鍵詞範圍或篩選單一文獻來源。`;
+          fragment.appendChild(limitNote);
+          kwicResultCount.textContent = `共找到 ${totalMatches.toLocaleString()} 筆符合「${keyword}」的結果（僅顯示前 ${KWIC_MAX_RESULTS} 筆）`;
+        } else {
+          kwicResultCount.textContent = `共找到 ${totalMatches.toLocaleString()} 筆符合「${keyword}」的結果`;
+        }
+
+        kwicListBody.replaceChildren(fragment);
+      }
+
+      // 切換全部展開／收合（不重新掃描語料庫）
+      function syncFullSentenceVisibility() {
+        const expandAll = showFullSentenceCheck.checked;
+        const fullRows = kwicListBody.querySelectorAll(".kwic-full");
+        const items = kwicListBody.querySelectorAll(".kwic-item");
+        for (let i = 0; i < fullRows.length; i++) {
+          fullRows[i].classList.toggle("open", expandAll);
+        }
+        for (let i = 0; i < items.length; i++) {
+          items[i].setAttribute("aria-expanded", expandAll ? "true" : "false");
+        }
+      }
+
+      // 單筆 KWIC 原句展開切換（事件委派）
+      function toggleSingleKwicRow(row) {
+        const fullRow = row.nextElementSibling;
+        if (!fullRow || !fullRow.classList.contains("kwic-full")) return;
+        const isOpen = fullRow.classList.toggle("open");
+        row.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      }
+
+      // 讀取並索引使用者匯入的 TXT 檔案
+      function handleTxtFilesUpload(fileList) {
+        if (!fileList || fileList.length === 0) return;
+        const files = Array.from(fileList);
+        kwicResultCount.textContent = `正在載入 ${files.length} 份 TXT 語料...`;
+
+        let pending = files.length;
+        let totalAdded = 0;
+        let failedCount = 0;
+        let lastSource = "";
+
+        files.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const content = typeof reader.result === "string" ? reader.result : "";
+              const added = indexCorpusText(file.name, content);
+              totalAdded += added;
+              if (added > 0) {
+                lastSource = file.name;
+              }
+            } catch (err) {
+              failedCount++;
+              console.error("解析 TXT 失敗：", file.name, err);
+            } finally {
+              pending--;
+              if (pending === 0) {
+                const nextFilter = files.length === 1 && lastSource ? lastSource : "ALL";
+                rebuildSourceFilterOptions(nextFilter);
+                renderKwic();
+                if (failedCount > 0) {
+                  kwicResultCount.textContent += `（有 ${failedCount} 個檔案讀取失敗）`;
+                } else if (totalAdded === 0) {
+                  kwicResultCount.textContent = "匯入的 TXT 檔案為空白內容。";
+                }
+                txtFileInput.value = "";
+              }
+            }
+          };
+          reader.onerror = () => {
+            failedCount++;
+            pending--;
+            if (pending === 0) {
+              rebuildSourceFilterOptions();
+              renderKwic();
+              kwicResultCount.textContent += `（有 ${failedCount} 個檔案讀取失敗）`;
+              txtFileInput.value = "";
+            }
+          };
+          reader.readAsText(file, "UTF-8");
+        });
+      }
+
+      // 初始化內建詞條語料
+      function initBuiltinCorpus() {
+        const lines = corpusData.map(
+          (item) => `${item.category}：原名「${item.orig}」（${item.oIpa} / ${item.oPy}）雅化為「${item.lit}」（${item.lIpa} / ${item.lPy}），${item.notes}`
+        );
+        indexCorpusText(BUILTIN_SOURCE_NAME, lines.join("\n"));
+        rebuildSourceFilterOptions("ALL");
+      }
+
+      // 綁定分頁切換事件
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          tabButtons.forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle("active", isActive);
+            b.setAttribute("aria-selected", isActive ? "true" : "false");
+          });
+          viewSections.forEach((sec) => {
+            sec.classList.toggle("active", sec.id === targetId);
+          });
+          if (targetId === "kwicView" && !kwicInitialized) {
+            kwicInitialized = true;
+            renderKwic();
+          }
+        });
+      });
+
+      // 詞典篩選事件委派
+      dictFilterContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-btn");
+        if (!btn) return;
+        activeCategory = btn.dataset.category || "ALL";
+        const allBtns = dictFilterContainer.querySelectorAll(".filter-btn");
+        allBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        renderDict();
+      });
+
+      // 200ms 輸入防抖
+      const debouncedRenderDict = debounce(renderDict, DEBOUNCE_MS);
+      const debouncedRenderKwic = debounce(renderKwic, DEBOUNCE_MS);
+
+      dictSearchInput.addEventListener("input", debouncedRenderDict);
+      kwicSearchInput.addEventListener("input", debouncedRenderKwic);
+
+      contextWindowSelect.addEventListener("change", renderKwic);
+      sourceFilterSelect.addEventListener("change", renderKwic);
+
+      showFullSentenceCheck.addEventListener("change", syncFullSentenceVisibility);
+      expandTextBtn.addEventListener("click", () => {
+        showFullSentenceCheck.checked = !showFullSentenceCheck.checked;
+        syncFullSentenceVisibility();
+      });
+
+      triggerUploadBtn.addEventListener("click", () => {
+        txtFileInput.click();
+      });
+      txtFileInput.addEventListener("change", (e) => {
+        handleTxtFilesUpload(e.target.files);
+      });
+
+      kwicListBody.addEventListener("click", (e) => {
+        const row = e.target.closest(".kwic-item");
+        if (row) toggleSingleKwicRow(row);
+      });
+      kwicListBody.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const row = e.target.closest(".kwic-item");
+          if (row) {
+            e.preventDefault();
+            toggleSingleKwicRow(row);
+          }
+        }
+      });
+
+      // 啟動初始化
+      initBuiltinCorpus();
+      renderDict();
+    })();
+  </script>
+</body>
+</html>
